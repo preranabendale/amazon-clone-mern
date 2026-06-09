@@ -1,14 +1,25 @@
 import React from 'react'
-import banner from '../assets/Banner.png'
-import bannerMobile from '../assets/Banner-mobile.png'
+import banner3 from '../assets/banner3.png'
+import banner4 from '../assets/banner4.jpeg'
+import banner5 from '../assets/banner5.png'
+
 import { useSelector } from 'react-redux'
 import { valideURLConvert } from '../utils/valideURLConvert'
 import { useNavigate } from 'react-router-dom'
 import CategoryWiseProductDisplay from '../components/CategoryWiseProductDisplay'
 
+import { Swiper, SwiperSlide } from 'swiper/react'
+import { Autoplay, Pagination, Navigation } from 'swiper/modules'
+
+import 'swiper/css'
+import 'swiper/css/pagination'
+import 'swiper/css/navigation'
+
 const Home = () => {
 
-  const loadingCategory = useSelector(state => state.product.loadingCategory)
+  const loadingCategory = useSelector(
+    state => state.product.loadingCategory
+  )
 
   const categoryData = useSelector(
     state => state.product.allCategory
@@ -22,8 +33,6 @@ const Home = () => {
 
   const handleRedirectProductListpage = (id, cat) => {
 
-    console.log(id, cat)
-
     const subcategory = subCategoryData.find(sub => {
 
       const filterData = sub.category.some(c => {
@@ -33,106 +42,136 @@ const Home = () => {
       return filterData
     })
 
-    // prevent error if no subcategory found
     if (!subcategory) return
 
     const url = `/${valideURLConvert(cat)}-${id}/${valideURLConvert(subcategory.name)}-${subcategory._id}`
 
     navigate(url)
-
-    console.log(url)
   }
-  
 
   return (
     <section className='bg-white'>
 
       {/* BANNER */}
-      <div className='container mx-auto'>
+      <div className='container mx-auto mt-2'>
 
-        <div className={`w-full h-full min-h-48 bg-blue-100 rounded ${!banner && "animate-pulse"}`}>
+        <Swiper
+          modules={[Autoplay, Pagination, Navigation]}
+          slidesPerView={1}
+          spaceBetween={0}
+          loop={true}
+          autoplay={{
+            delay: 3000,
+            disableOnInteraction: false,
+          }}
+          pagination={{
+            clickable: true,
+          }}
+          navigation={true}
+          className='rounded-lg overflow-hidden shadow-lg'
+        >
 
-          <img
-            src={banner}
-            className='w-full h-full hidden lg:block'
-            alt="banner"
-          />
+          
 
-          <img
-            src={bannerMobile}
-            className='w-full h-full lg:hidden'
-            alt="banner"
-          />
+<SwiperSlide>
+  <img
+    src={banner3}
+    alt='banner3'
+    className='w-full h-[400px] object-cover'
+  />
+</SwiperSlide>
 
-        </div>
+
+          <SwiperSlide>
+  <img
+    src={banner4}
+    alt='banner4'
+    className='w-full h-[450px] object-cover'
+  />
+</SwiperSlide>
+
+
+          <SwiperSlide>
+  <img
+    src={banner5}
+    alt='banner5'
+    className='w-full h-[450px] object-cover'
+  />
+</SwiperSlide>
+
+        </Swiper>
 
       </div>
 
       {/* CATEGORY */}
-      <div className='container mx-auto px-4 my-2 grid grid-cols-5 md:grid-cols-8 lg:grid-cols-10 gap-4'>
+<div className='container mx-auto px-4 my-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-10 gap-4'>
 
-        {
-          loadingCategory ? (
+  {
+    loadingCategory ? (
 
-            new Array(12).fill(null).map((c, index) => {
+      new Array(12).fill(null).map((c, index) => {
+        return (
+          <div
+            key={index}
+            className='bg-white rounded-lg p-3 shadow animate-pulse'
+          >
+            <div className='bg-gray-200 h-28 rounded-lg'></div>
+            <div className='bg-gray-200 h-4 mt-3 rounded'></div>
+          </div>
+        )
+      })
 
-              return (
-                <div
-                  key={index}
-                  className='bg-white rounded p-4 min-h-36 grid gap-2 shadow animate-pulse'
-                >
+    ) : (
 
-                  <div className='bg-blue-100 min-h-24 rounded'></div>
-
-                  <div className='bg-blue-100 h-8 rounded'></div>
-
-                </div>
+      categoryData.map((cat) => {
+        return (
+          <div
+            key={cat._id + "displayCategory"}
+            className='cursor-pointer'
+            onClick={() =>
+              handleRedirectProductListpage(
+                cat._id,
+                cat.name
               )
-            })
+            }
+          >
 
-          ) : (
+            <div className='bg-white rounded-xl p-2 shadow-sm hover:shadow-lg transition-all duration-300'>
 
-            categoryData.map((cat) => {
+              <img
+                src={cat.image}
+                alt={cat.name}
+                className='w-full h-28 object-cover rounded-lg'
+              />
 
-              return (
-                <div
-                  key={cat._id+"displayCategory"}
-                  className='w-full h-full cursor-pointer'
-                  onClick={() =>
-                    handleRedirectProductListpage(
-                      cat._id,
-                      cat.name
-                    )
-                  }
-                >
+              <p className='text-center text-sm font-medium mt-2 text-gray-700'>
+                {cat.name}
+              </p>
 
-                  <div>
+            </div>
 
-                    <img
-                      src={cat.image}
-                      alt={cat.name}
-                      className='w-full h-full object-scale-down'
-                    />
+          </div>
+        )
+      })
 
-                  </div>
+    )
+  }
 
-                </div>
-              )
-            })
-          )
-        }
+</div>
 
-      </div>
-
-      {/* display category product */}
+      {/* CATEGORY WISE PRODUCTS */}
       {
-        categoryData.map((c,index)=>{
-          return(
-            <CategoryWiseProductDisplay key={c?._id+"CategorywiseProduct"} id={c?._id} name={c?.name}/>
+        categoryData.map((c) => {
+          return (
+            <CategoryWiseProductDisplay
+              key={c?._id + "CategorywiseProduct"}
+              id={c?._id}
+              name={c?.name}
+            />
           )
         })
       }
-      
+
     </section>
   )
 }

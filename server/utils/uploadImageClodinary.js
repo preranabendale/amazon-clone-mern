@@ -13,7 +13,7 @@ const uploadImageCloudinary = async (image) => {
 
     const uploadImage = await new Promise((resolve, reject) => {
       cloudinary.uploader.upload_stream(
-        { folder: "binkeyit" },
+        { folder: "amezon" },
         (error, result) => {
           if (error) return reject(error);
           resolve(result);

@@ -16,7 +16,7 @@ const subCategorySchema = new mongoose.Schema({
         }
 ]
 },{
-    timeseries : true
+     timestamps : true
 })
 
 const SubCategoryModel = mongoose.model('subCategory', subCategorySchema)
